@@ -2668,12 +2668,18 @@ function showExpedition(ex, missing = '星际远征尚未安装或暂无快照')
 
   const spNext = Math.max(1, Number(sp.nextExp || sp.exp || 1));
   const spExp = Math.max(0, Number(sp.exp || 0));
-  const spMax = (sp.level || 0) >= 5;
+  const spMaxLv = Math.max(10, Number(sp.maxLevel || 10));
+  const spMax = (sp.level || 0) >= spMaxLv;
+  const spGateTxt = (!spMax && ((sp.nextMatExp || 0) > 0 || (sp.nextDeliveries || 0) > 0))
+    ? ` · 进阶门槛：实物 ${fishFmt(sp.matExp || 0)}/${fishFmt(sp.nextMatExp || 0)} · 外卖 ${sp.deliveries || 0}/${sp.nextDeliveries || 0}单`
+    : '';
+  const spDomTxt = sp.gravityNormalized ? ` · 1.0G标准重力 · 穹顶 r=${sp.safeDomeRadius || 64}` : ` · 穹顶 r=${sp.safeDomeRadius || 64}`;
   const spLeaders = (sp.leaders || []).map((ld, i) => `<li class="fish-row"><span class="fish-rank ${i < 3 ? 'prize' : ''}">${i + 1}</span><span class="fish-main"><b>${esc(ld.name)}</b></span><span class="fish-value">${fishFmt(ld.score || 0)} 贡献</span></li>`);
-  const spCard = fishCard('地球轨道星际港（全服共同基建）',
-    `<div class="fish-raid"><div class="fish-raid-head"><b>🛰 ${esc(spTitle)}</b><span>${spMax ? '已满级（全星球加成激活）' : (fishFmt(spExp) + ' / ' + fishFmt(spNext) + ' EXP')}</span></div>` +
+  const spCard = fishCard('地球轨道星际港（全服温馨主城共建）',
+    `<div class="fish-raid"><div class="fish-raid-head"><b>🛰 ${esc(spTitle)} / Lv.${spMaxLv}</b><span>${spMax ? '已满级（永恒灯火圣殿激活）' : (fishFmt(spExp) + ' / ' + fishFmt(spNext) + ' EXP')}</span></div>` +
     `<progress value="${spMax ? 100 : Math.min(spExp, spNext)}" max="${spMax ? 100 : spNext}"></progress>` +
-    `<div class="fish-meta">当前加成：${esc(sp.perk || '基础护盾与补给')} · 累计建设 ${fishFmt(spExp)} 点${sp.topContributor ? ' · 头号功臣 ' + esc(sp.topContributor) : ''}</div></div>` +
+    `<div class="fish-meta">当前加成：${esc(sp.perk || '基础护盾与补给')}${spGateTxt}${spDomTxt} · 累计建设 ${fishFmt(spExp)} 点${sp.topContributor ? ' · 头号功臣 ' + esc(sp.topContributor) : ''}</div>` +
+    `${!spMax && sp.nextPerk ? `<div class="fish-meta">下级解锁：${esc(sp.nextPerk)}</div>` : ''}</div>` +
     `<h4 class="fish-record-label">星港建设贡献榜</h4>${fishList(spLeaders, '暂无人提交星港补给（/spaceport）')}`, true);
 
   const lhExp = Math.max(0, Number(lh.exp || 0)), lhGoal = Math.max(1, Number(lh.goal || 600));
