@@ -573,7 +573,7 @@ html.boot .hbar .tr i,.tab.entering .hbar .tr i{animation:grow .9s var(--ease) b
         <div class="who" id="hmWho"></div>
       </div>
       <div class="card news-bar" data-goto="news">
-        <span class="tag">8.0</span><div class="t">8.0 三颗新星</div><div class="d">泰拉大陆、创造星与科技星。</div><div class="go">看更新公告 <i>→</i></div>
+        <span class="tag">8.1</span><div class="t">8.1 性能优化与女仆出餐修复</div><div class="d">同机实测，客户端启动耗时减少 15%，单人跑图平均帧率提升 7%。</div><div class="go">看更新公告 <i>→</i></div>
       </div>
     </div>
     <div class="card home-transport" style="margin-bottom:14px">
@@ -758,6 +758,7 @@ html.boot .hbar .tr i,.tab.entering .hbar .tr i{animation:grow .9s var(--ease) b
   </section>
 
   <section class="tab" id="t-news">
+<div class="card news"><h3>深夜食堂 8.1<span class="r">性能优化与女仆出餐修复</span></h3><ul><li>同机实测，客户端启动耗时减少 15%，进入单人世界耗时减少 13%。</li><li>单人跑图平均帧率提升 7%，慢帧耗时（P99）降低 29%，Java 已分配堆内存减少 40%。</li><li>测试服启动耗时减少 21%，正式服建筑目录扫描耗时平均减少 93%。</li><li>女仆背包快满时，保温时间不同的同款热菜可自动合并。放不下时先等空位再取餐。修复炖锅多份取餐时多扣碗的问题。</li><li>8.0 玩家请退出游戏和启动器，解压「深夜食堂 8.1 客户端更新包.zip」并运行 1_install.bat。新玩家导入「深夜食堂 8.1.mrpack」。已更新到 8.1 的玩家无需重装。</li></ul></div>
 <div class="card news"><h3>深夜食堂 8.0<span class="r">三颗新星</span></h3><ul><li>泰拉大陆新增独立探索、任务书与 OTC 柜台。</li><li>归乡后开放泰拉大陆与创造星，夜市「限时进入券」出售两颗星的体验券。</li><li>科技星开放超平坦平滑砂岩工坊。</li><li>零号星使用生存背包，旧物可用 /zeroinventory claim 领取。</li></ul></div>
     <div class="card news" style="margin-bottom:14px">
       <h3>深夜食堂 7.1.1<span class="r">手机靠边 × 女仆餐厅易用性更新</span></h3>
@@ -852,7 +853,7 @@ html.boot .hbar .tr i,.tab.entering .hbar .tr i{animation:grow .9s var(--ease) b
         <li><b>客户端</b>：移除误打进整合包的服务端模组 <code>voxy-server-side</code>（完整保留客户端 Voxy 远景）、对齐酒馆 1.3.4、合并 ModernFix 6 项优化，调优 GUI 模糊、动态光照、光影阴影上限、枪械 LOD 与区块缓存（保留个人按键、视距、音量和光影包选择），并清理历史 <code>.bak</code> 与废弃配置。</li>
         <li><b>服务端</b>：动态视距收敛至 8–14、修复实体激活与刷怪上限，并全面降频 7 个 KubeJS 脚本。</li>
       </ul>
-      <h4>客户端怎么更新</h4>
+      <h4>旧版本客户端更新说明（已过时）</h4>
       <ul>
         <li><b>已在 5.2.1 的玩家</b>：使用「深夜食堂 5.2.2 客户端更新包.zip」，解压后双击 <code>1_update_client_522.bat</code> 选定版本文件夹即可自动完成更新与优化（也可按包内「怎么装.txt」手动删旧、复制 <code>mods\</code> 里 3 个 jar）。</li>
         <li><b>新玩家或从 5.2 及更早版本升级</b>：使用「深夜食堂 5.2.2.mrpack」在启动器里选「更新现有实例」，存档、按键与光影设置都会保留。</li>
@@ -1134,7 +1135,7 @@ html.boot .hbar .tr i,.tab.entering .hbar .tr i{animation:grow .9s var(--ease) b
         <li><b>酒馆规模税</b>：见上面「合作酒馆」</li>
         <li>夜市「税务」页和这个网页的「资金 → 税收」都列出了所有税种：成交税、转账税、传送税、领地税、强加载税、合作餐厅规模税、酒馆规模税、酒馆赌局抽成</li>
       </ul>
-      <h4>怎么更新</h4>
+      <h4>旧版本更新说明（已过时）</h4>
       <ul>
         <li>第一次装：把 <b>「深夜食堂 5.0 beta6.mrpack」</b>拖进官方 PCL2 / HMCL / Prism（PCL2 CE 在中国大陆禁用了整合包安装，见「客户端安装说明」）</li>
         <li>已经装了 beta1 – beta5：把 <b>「深夜食堂 5.0 beta6 更新包.zip」</b>里 mods 的 jar 全部复制进 mods，同名覆盖；旧版本号的深夜酒馆、夜市先删掉。kubejs 文件夹复制到游戏目录（「锈蚀的零件」是新物品，没有它进服会报错）</li>
@@ -1202,7 +1203,7 @@ html.boot .hbar .tr i,.tab.entering .hbar .tr i{animation:grow .9s var(--ease) b
         <li>玩家卡：「九盏灯」「记忆碎片 / 9」；「累计营收」改叫<b>餐厅营收</b>，另加<b>酒馆营收</b>一栏，排行榜也多了一项</li>
         <li>不在线的玩家，灯和碎片现在也能看到真实进度了（以前第八盏一直显示「读不到」）</li>
       </ul>
-      <h4>怎么更新</h4>
+      <h4>旧版本更新说明（已过时）</h4>
       <ul>
         <li>第一次装或者想省事：把 <b>「深夜食堂 5.0 beta5.mrpack」</b>拖进官方 PCL2 / HMCL / Prism（PCL2 CE 在中国大陆禁用了整合包安装，见「客户端安装说明」）</li>
         <li>已经装了 beta1 – beta4，<b>或者 11 月 8 日下午两点前装过 beta5 的</b>：把 <b>「深夜食堂 5.0 beta5 更新包.zip」</b>里 mods 文件夹的 jar 全部复制进去，同名的覆盖；mods 里旧版本号的夜市、合作餐厅、深夜酒馆先删掉</li>
@@ -1235,7 +1236,7 @@ html.boot .hbar .tr i,.tab.entering .hbar .tr i{animation:grow .9s var(--ease) b
         <li>官方商店柜台多了以后，最下面两个柜台跑出窗口点不到，现在柜台列会自动缩小，放不下可以在柜台列上滚滚轮</li>
         <li>自由市场改成两列紧凑列表，一屏能看 16 个摊位（原来 5 个）；摊主名字在鼠标提示和下面的详情里</li>
       </ul>
-      <h4>怎么更新</h4>
+      <h4>旧版本更新说明（已过时）</h4>
       <ul>
         <li>第一次装或者想省事：导入 <b>「深夜食堂 5.0 beta4.zip」</b></li>
         <li>已经装了 beta1 / beta2 / beta3：先删掉 mods 里旧的夜市 <code>shenye_market-1.0.x.jar</code> 和合作餐厅 <code>shenye_coop-1.0.x.jar</code>，再把 <b>「深夜食堂 5.0 beta4 更新包.zip」</b>里 mods 文件夹的 6 个 jar 复制进去，同名的覆盖</li>
