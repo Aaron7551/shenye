@@ -540,7 +540,7 @@ html.boot .hbar .tr i,.tab.entering .hbar .tr i{animation:grow .9s var(--ease) b
       <button class="act" data-t="home">今天</button>
       <button data-t="rank">排行榜</button>
       <button data-t="fish">鱼市</button>
-      <button data-t="expedition">潮汐界锚</button>
+      <button data-t="expedition">搜打撤</button>
       <button data-t="prog">大家的进度</button>
       <button data-t="eco">开店与经济</button>
       <button data-t="ysm">上传皮肤</button>
@@ -726,10 +726,10 @@ html.boot .hbar .tr i,.tab.entering .hbar .tr i{animation:grow .9s var(--ease) b
 
   <section class="tab" id="t-expedition" aria-labelledby="expTitle">
     <div class="fish-head">
-      <h2 id="expTitle">潮汐界锚 · 实景搜打撤、轨道星港与界锚首领</h2>
+      <h2 id="expTitle">搜打撤 · 实景战区、轨道星港与战区首领</h2>
       <span id="expUpdated" class="fish-note"></span>
     </div>
-    <div id="expContent"><div class="card empty">正在读取潮汐界锚与首领数据…</div></div>
+    <div id="expContent"><div class="card empty">正在读取搜打撤与首领数据…</div></div>
   </section>
 
 
@@ -2128,12 +2128,12 @@ function expSecText(sec) {
   const s = Math.max(0, Math.round(Number(sec) || 0));
   return Math.floor(s / 60) + '分' + String(s % 60).padStart(2, '0') + '秒';
 }
-function showExpedition(ex, missing = '潮汐界锚尚未安装或暂无快照') {
+function showExpedition(ex, missing = '搜打撤尚未安装或暂无快照') {
   const box = $('expContent');
   if (!box) return;
   const sp = (ex && ex.spaceport) || {};
   const lh = (ex && ex.lighthouse) || {};
-  $('expUpdated').textContent = ex && fishDate(ex.t) ? ('潮汐界锚 v' + (ex.version || '3.0.0') + ' · 快照 ' + fishDate(ex.t) + (ex.themeTitle ? ' · ' + ex.themeTitle : '')) : '';
+  $('expUpdated').textContent = ex && fishDate(ex.t) ? ('搜打撤 v' + (ex.version || '3.0.0') + ' · 快照 ' + fishDate(ex.t) + (ex.themeTitle ? ' · ' + ex.themeTitle : '')) : '';
   if (!ex || !ex.t) {
     box.innerHTML = `<div class="card empty">${missing}</div>`;
     return;
@@ -2169,9 +2169,9 @@ function showExpedition(ex, missing = '潮汐界锚尚未安装或暂无快照')
 
   const lhExp = Math.max(0, Number(lh.exp || 0)), lhGoal = Math.max(1, Number(lh.goal || 600));
   const lhStatus = lh.lit ? `<b style="color:var(--jade)">✓ 已点亮</b>（首亮者：${esc(lh.builder || '全服')} · 解锁雾海空投/山河星滑翔与星海共振）` : `建设中 ${fishFmt(lhExp)} / ${fishFmt(lhGoal)} EXP（<code>/lighthouse</code> 提交食材）`;
-  const lhCard = fishCard('雾海灯塔与潮汐前线',
+  const lhCard = fishCard('雾海灯塔与搜打撤前线',
     `<p class="fish-meta">山河雾海灯塔：${lhStatus}</p><progress value="${Math.min(lhExp, lhGoal)}" max="${lhGoal}" style="margin:6px 0 10px"></progress>` +
-    `<div class="fish-meta"><b>8.2 潮汐界锚 × 戴夫星海循环</b>：按 <code>K</code> 或 <code>/raid</code> 进入塔科夫街区 / 苔城 Mosslorn 实景战区；白天摸金捞章鱼转「今夜特供」，夜间餐厅/酒馆 +40% 赚币反哺武装与星港！</div>`, true);
+    `<div class="fish-meta"><b>8.2 搜打撤 × 戴夫星海循环</b>：按 <code>K</code> 或 <code>/raid</code> 进入塔科夫街区 / 苔城 Mosslorn 实景战区；白天摸金捞章鱼转「今夜特供」，夜间餐厅/酒馆 +40% 赚币反哺武装与星港！</div>`, true);
 
   const b = ex.boss || {};
   const bossList = (b.bosses || []).map(x => `<li class="fish-row"><span class="fish-rank ${x.featured ? 'prize' : ''}">${x.featured ? '★' : '☠'}</span><span class="fish-main"><b>${esc(x.title || '')}「${esc(x.name || '')}」</b><span class="fish-meta">${esc(x.homeMapName || '')} · ${esc(x.skill || '')}</span></span><span class="fish-value">HP ${fishFmt(Math.round(x.hp || 0))}</span></li>`);
@@ -2179,12 +2179,12 @@ function showExpedition(ex, missing = '潮汐界锚尚未安装或暂无快照')
     `<div class="fish-meta">输入 <code>/boss</code> 打开悬赏页追踪首领，击杀原地掉落专属首领包裹（含绝密大红与首领盲盒）</div></div>${fishList(bossList, '加载首领名录中…')}`;
   const histRows = (b.history || []).map(h => {
     if (typeof h === 'string') return `<li>${esc(h)}</li>`;
-    return `<li>${esc(h.map ? '[' + h.map + '] ' : '')}<b>${esc(h.title || '界锚首领')}</b> · 击杀者 ${esc(h.killer || '—')}</li>`;
+    return `<li>${esc(h.map ? '[' + h.map + '] ' : '')}<b>${esc(h.title || '战区首领')}</b> · 击杀者 ${esc(h.killer || '—')}</li>`;
   }).join('');
-  const bossCard = fishCard('界锚首领（五大全新实景战区首领）', bossHtml + (histRows ? `<h4 class="fish-record-label">近期击杀战报</h4><ul class="fish-history">${histRows}</ul>` : ''), true);
+  const bossCard = fishCard('战区首领（五大全新实景战区首领）', bossHtml + (histRows ? `<h4 class="fish-record-label">近期击杀战报</h4><ul class="fish-history">${histRows}</ul>` : ''), true);
 
   const topRows = (ex.topPlayers || []).map((p, i) => `<li class="fish-row"><span class="fish-rank ${i < 3 ? 'prize' : ''}">${i + 1}</span><span class="fish-main"><b>${esc(p.name)}</b><span class="fish-meta">出击 ${p.runs || 0} · 撤离 ${p.extracts || 0} · 大红 ${p.redCollected || 0} · 首领 ${p.bossKills || 0} · 外卖 ${p.deliveries || 0} · 星港 ${fishFmt(p.spaceportContrib || 0)}</span></span><span class="fish-value">${fishFmt(p.merit || 0)} 战功<span class="fish-meta">变现 ${fishFmt(p.sold || 0)} 币</span></span></li>`);
-  const rankCard = fishCard('潮汐战功、配送与变现榜', fishList(topRows, '尚无出击记录'), true);
+  const rankCard = fishCard('搜打撤战功、配送与变现榜', fishList(topRows, '尚无出击记录'), true);
   box.innerHTML = ov + `<div class="grid fish-grid">${spCard}${lhCard}${bossCard}${rankCard}</div>`;
 }
 
