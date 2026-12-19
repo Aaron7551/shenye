@@ -540,7 +540,6 @@ html.boot .hbar .tr i,.tab.entering .hbar .tr i{animation:grow .9s var(--ease) b
       <button class="act" data-t="home">今天</button>
       <button data-t="rank">排行榜</button>
       <button data-t="fish">鱼市</button>
-      <button data-t="expedition">搜打撤</button>
       <button data-t="prog">大家的进度</button>
       <button data-t="eco">开店与经济</button>
       <button data-t="ysm">上传皮肤</button>
@@ -561,6 +560,10 @@ html.boot .hbar .tr i,.tab.entering .hbar .tr i{animation:grow .9s var(--ease) b
     <div class="card home-transport" style="margin-bottom:14px">
       <h3>公共交通建设<span id="homeTransportStage" class="r"></span></h3>
       <div id="homeTransport">等待同步项目数据</div>
+    </div>
+    <div class="card home-spaceport" style="margin-bottom:14px">
+      <h3>轨道星港主城与共建工程<span id="homeSpStage" class="r"></span></h3>
+      <div id="homeSpaceport">等待同步轨道星港数据</div>
     </div>
     <div class="card">
       <h3>近 24 小时谁在线<span class="r" id="tlInfo"></span></h3>
@@ -724,14 +727,6 @@ html.boot .hbar .tr i,.tab.entering .hbar .tr i{animation:grow .9s var(--ease) b
     <div id="fishContent"><div class="card empty">正在读取鱼市数据…</div></div>
   </section>
 
-  <section class="tab" id="t-expedition" aria-labelledby="expTitle">
-    <div class="fish-head">
-      <h2 id="expTitle">搜打撤 · 实景战区、轨道星港与战区首领</h2>
-      <span id="expUpdated" class="fish-note"></span>
-    </div>
-    <div id="expContent"><div class="card empty">正在读取搜打撤与首领数据…</div></div>
-  </section>
-
 
   <section class="tab" id="t-ysm">
     <div class="card">
@@ -764,7 +759,7 @@ const km = cm => cm >= 100000 ? (cm / 100000).toFixed(cm >= 1e7 ? 0 : 1) + ' km'
 const DIMS = {
   'minecraft:overworld':'主世界','minecraft:the_nether':'下界','minecraft:the_end':'末地',
   'twilightforest:twilight_forest':'暮色森林','aether:the_aether':'天境','shenye:zero':'零号星',
-  'shenye:nameless':'山河星','shenye:canghai':'沧海星','shenye_expedition:tarkov_streets':'塔科夫街区','shenye_expedition:mosslorn':'苔城 Mosslorn',
+  'shenye:nameless':'山河星','shenye:canghai':'沧海星','the_bumblezone:the_bumblezone':'蜜蜂维度',
   'shenye:technology':'科技星','confluence_dimension_patch:otherworld':'泰拉大陆','confluence:xen':'氙界',
   'ad_astra:moon':'月球','ad_astra:mars':'火星','ad_astra:venus':'金星','ad_astra:mercury':'水星','ad_astra:glacio':'霜原星',
   'ad_astra:earth_orbit':'地球轨道','ad_astra:moon_orbit':'月球轨道','ad_astra:mars_orbit':'火星轨道','ad_astra:venus_orbit':'金星轨道',
@@ -845,7 +840,7 @@ const ava = (n, size) => `<div class="ava" style="width:${size}px;height:${size}
 
 // ---------- 开店与经济（行情面板） ----------
 const PALETTE = ['#d4691f', '#5470b0', '#2c9a59', '#7a62b8', '#cc4632', '#3f8fa0', '#b0577f', '#8a8f3a'];
-const COUNTERS = {leisure:'休闲柜台',t1:'工坊柜台',t2:'物流柜台',t3:'智控柜台',aero:'航空学部件',craft:'手作与摆件',redstone:'红石与电脑',tools:'工具柜台',arms:'军械柜台',ammo:'弹药与配件',bags:'背包柜台',winter:'冬日限定',collect:'宠物与收藏',world_commands:'世界命令',cobble_pal:'宝可帕鲁',terra:'泰拉大陆',creative_access:'限时进入券',shenye_vehicles:'整船与载具',jiuhu_wardrobe:'酒狐衣柜'};
+const COUNTERS = {leisure:'休闲柜台',t1:'工坊柜台',t2:'物流柜台',t3:'智控柜台',aero:'航空与步行机',craft:'手作与摆件',building:'建筑建材',redstone:'红石与电脑',tools:'工具柜台',arms:'军械柜台',ammo:'弹药与配件',bags:'背包柜台',winter:'冬日限定',collect:'宠物与收藏',world_commands:'世界命令',cobble_pal:'宝可帕鲁',terra:'泰拉大陆',creative_access:'限时进入券',shenye_vehicles:'整船与载具',jiuhu_wardrobe:'酒狐衣柜'};
 const starHtml = lv => Array.from({length: 8}, (_, i) => i < lv ? '<b>★</b>' : '★').join('');
 const hhmm = t => { const d = new Date(t); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
 const hmof = t => { const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
@@ -1368,7 +1363,7 @@ function tavernCardsHtml(ts) {
   if (!ts || !ts.length) return TAVERN_EMPTY;
   const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   return '<div class="coop-grid">' + ts.slice().sort((a, b) => (b.revenue || 0) - (a.revenue || 0)).map(t => {
-    const st = Math.max(1, Math.min(5, t.star || 1));
+    const st = Math.max(1, Math.min(8, t.star || 1));
     const fresh = !t.today || t.today === today;
     const tg = fresh ? (t.todayGuests || 0) : 0, td = fresh ? (t.todayDrinks || 0) : 0, tr = fresh ? (t.todayRevenue || 0) : 0;
     const vint = Array.isArray(t.vintageKinds) ? t.vintageKinds.length : (t.vintage || 0);
@@ -1380,7 +1375,7 @@ function tavernCardsHtml(ts) {
       <div class="coop-hd">
         <span class="logo">${esc((t.name || '酒')[0])}</span>
         <div style="min-width:0;flex:1"><div class="nm">${esc(t.name || '（没起名）')}</div>
-          <div class="meta">店主 ${esc(t.ownerName || '—')}${(t.crew || []).length > 1 ? ' · 合作 ' + t.crew.length + ' 人' : ''} · <span class="tv-star">${'★'.repeat(st)}${'☆'.repeat(5 - st)}</span> · ${t.open ? '<b class="ac">营业中</b>' : '打烊'}${t.inside ? ' · 在店 ' + t.inside + ' 位' : ''}</div></div>
+          <div class="meta">店主 ${esc(t.ownerName || '—')}${(t.crew || []).length > 1 ? ' · 合作 ' + t.crew.length + ' 人' : ''} · <span class="tv-star">${'★'.repeat(st)}${'☆'.repeat(8 - st)}</span> · ${t.open ? '<b class="ac">营业中</b>' : '打烊'}${t.inside ? ' · 在店 ' + t.inside + ' 位' : ''}</div></div>
       </div>
       <div class="coop-nums">
         <div><span>累计营收</span><b>${fmt(t.revenue || 0)}</b></div>
@@ -1392,7 +1387,7 @@ function tavernCardsHtml(ts) {
       ${tavernCrewHtml(t)}
       <div class="coop-lbl"><span>酒单</span><span>店里摆着的最高品质</span></div>
       <div class="tv-menu">${menuHtml}</div>
-      ${t.next && st < 5 ? `<div class="coop-how"><b>升 ${st + 1} 星还差：</b>${esc(t.next)}</div>` : ''}
+      ${t.next && st < 8 ? `<div class="coop-how"><b>升 ${st + 1} 星还差：</b>${esc(t.next)}</div>` : ''}
     </div>`;
   }).join('') + '</div>' +
   '<div class="coop-how"><b>怎么玩：</b>客人坐下头顶会冒出想喝的酒和最低品质，把酒潜行右键摆在他面前（鸡尾酒倒进他面前的空酒杯），他喝完付钱给端酒的人，也算进累计营收。品质越高越值钱：普通 ×1、优质 ×1.6、精酿 ×2.4、典藏 ×3.2，鸡尾酒按三瓶酒基里最低的那瓶算。升星看端出过多少位达到品质的客人，再花一笔币。暗处的酒柜是酒窖，酒越存越值钱；满月夜客人多、小费翻倍；2 星起夜里会来熟客，听他们讲故事；店里的扑克桌能换筹码、Mino 桌能押币；店主标了价的酒，别的玩家潜行右键酒柜就能买。<br><b>合作酒馆：</b>右键招牌打开酒馆界面，店主点在线玩家的名字邀请进店（对方接受才算），最多 8 人。一杯酒的钱由端酒的人和 10 分钟内在店里干过活的成员平分，两人以上一起端 +15%，按店里人数交规模税进国库（2 人 4%、3 人 8%、4 人 11%、5 人 17%……），分到的钱算进各自的酒馆营收。</div>';
@@ -2124,70 +2119,6 @@ function showFish(fish, missing = '深夜鱼市未安装或还没开服') {
 }
 setInterval(updateFishTimers, 1000);
 
-function expSecText(sec) {
-  const s = Math.max(0, Math.round(Number(sec) || 0));
-  return Math.floor(s / 60) + '分' + String(s % 60).padStart(2, '0') + '秒';
-}
-function showExpedition(ex, missing = '搜打撤尚未安装或暂无快照') {
-  const box = $('expContent');
-  if (!box) return;
-  const sp = (ex && ex.spaceport) || {};
-  const lh = (ex && ex.lighthouse) || {};
-  $('expUpdated').textContent = ex && fishDate(ex.t) ? ('搜打撤 v' + (ex.version || '3.0.0') + ' · 快照 ' + fishDate(ex.t) + (ex.themeTitle ? ' · ' + ex.themeTitle : '')) : '';
-  if (!ex || !ex.t) {
-    box.innerHTML = `<div class="card empty">${missing}</div>`;
-    return;
-  }
-  const spLevel = 'Lv.' + (sp.level ?? 0);
-  const spName = String(sp.name || '轨道停机坪').trim() || '轨道停机坪';
-  const spTitle = /^Lv\.\d+\b/i.test(spName) ? spName : spLevel + ' · ' + spName;
-  const totals = [
-    ['活跃战局', ex.activeRaids || 0, '局'],
-    ['累计出击', ex.totalRuns || 0, '次'],
-    ['成功撤离', ex.totalExtracts || 0, '次'],
-    ['星际配送', sp.totalDeliveries || 0, '单'],
-    ['轨道星港', spTitle, ''],
-    ['黑市变现', ex.totalLootSold || 0, '币', '大红 ' + fishFmt(ex.totalRed ?? 0) + ' · 大金 ' + fishFmt(ex.totalBigGold ?? 0)]
-  ];
-  const ov = `<dl class="fish-totals">${totals.map(([l, v, u, note]) => `<div class="card"><dt>${l}</dt><dd>${typeof v === 'number' ? fishFmt(v) : esc(v)} ${esc(u)}${note ? `<span class="fish-meta">${esc(note)}</span>` : ''}</dd></div>`).join('')}</dl>`;
-
-  const spNext = Math.max(1, Number(sp.nextExp || sp.exp || 1));
-  const spExp = Math.max(0, Number(sp.exp || 0));
-  const spMaxLv = Math.max(10, Number(sp.maxLevel || 10));
-  const spMax = (sp.level || 0) >= spMaxLv;
-  const spGateTxt = (!spMax && ((sp.nextMatExp || 0) > 0 || (sp.nextDeliveries || 0) > 0))
-    ? ` · 进阶门槛：实物 ${fishFmt(sp.matExp || 0)}/${fishFmt(sp.nextMatExp || 0)} · 外卖 ${sp.deliveries || 0}/${sp.nextDeliveries || 0}单`
-    : '';
-  const spDomTxt = sp.gravityNormalized ? ` · 1.0G标准重力 · 穹顶 r=${sp.safeDomeRadius || 64}` : ` · 穹顶 r=${sp.safeDomeRadius || 64}`;
-  const spLeaders = (sp.leaders || []).map((ld, i) => `<li class="fish-row"><span class="fish-rank ${i < 3 ? 'prize' : ''}">${i + 1}</span><span class="fish-main"><b>${esc(ld.name)}</b></span><span class="fish-value">${fishFmt(ld.score || 0)} 贡献</span></li>`);
-  const spCard = fishCard('地球轨道星际港（全服温馨主城共建）',
-    `<div class="fish-raid"><div class="fish-raid-head"><b>🛰 ${esc(spTitle)} / Lv.${spMaxLv}</b><span>${spMax ? '已满级（永恒灯火圣殿激活）' : (fishFmt(spExp) + ' / ' + fishFmt(spNext) + ' EXP')}</span></div>` +
-    `<progress value="${spMax ? 100 : Math.min(spExp, spNext)}" max="${spMax ? 100 : spNext}"></progress>` +
-    `<div class="fish-meta">当前加成：${esc(sp.perk || '基础护盾与补给')}${spGateTxt}${spDomTxt} · 累计建设 ${fishFmt(spExp)} 点${sp.topContributor ? ' · 头号功臣 ' + esc(sp.topContributor) : ''}</div>` +
-    `${!spMax && sp.nextPerk ? `<div class="fish-meta">下级解锁：${esc(sp.nextPerk)}</div>` : ''}</div>` +
-    `<h4 class="fish-record-label">星港建设贡献榜</h4>${fishList(spLeaders, '暂无人提交星港补给（/spaceport）')}`, true);
-
-  const lhExp = Math.max(0, Number(lh.exp || 0)), lhGoal = Math.max(1, Number(lh.goal || 600));
-  const lhStatus = lh.lit ? `<b style="color:var(--jade)">✓ 已点亮</b>（首亮者：${esc(lh.builder || '全服')} · 解锁雾海空投/山河星滑翔与星海共振）` : `建设中 ${fishFmt(lhExp)} / ${fishFmt(lhGoal)} EXP（<code>/lighthouse</code> 提交食材）`;
-  const lhCard = fishCard('雾海灯塔与搜打撤前线',
-    `<p class="fish-meta">山河雾海灯塔：${lhStatus}</p><progress value="${Math.min(lhExp, lhGoal)}" max="${lhGoal}" style="margin:6px 0 10px"></progress>` +
-    `<div class="fish-meta"><b>8.2 搜打撤 × 戴夫星海循环</b>：按 <code>K</code> 或 <code>/raid</code> 进入塔科夫街区 / 苔城 Mosslorn 实景战区；白天摸金捞章鱼转「今夜特供」，夜间餐厅/酒馆 +40% 赚币反哺武装与星港！</div>`, true);
-
-  const b = ex.boss || {};
-  const bossList = (b.bosses || []).map(x => `<li class="fish-row"><span class="fish-rank ${x.featured ? 'prize' : ''}">${x.featured ? '★' : '☠'}</span><span class="fish-main"><b>${esc(x.title || '')}「${esc(x.name || '')}」</b><span class="fish-meta">${esc(x.homeMapName || '')} · ${esc(x.skill || '')}</span></span><span class="fish-value">HP ${fishFmt(Math.round(x.hp || 0))}</span></li>`);
-  const bossHtml = `<div class="fish-raid"><div class="fish-raid-head"><b>☠ 今日悬赏：${esc(b.bossName || b.featuredName || '白汐')}</b><span>出没：${esc(b.featuredMap || b.planetName || '塔科夫街区')} · 悬赏 +${fishFmt(b.bountyCoins || 260)} 币</span></div>` +
-    `<div class="fish-meta">输入 <code>/boss</code> 打开悬赏页追踪首领，击杀原地掉落专属首领包裹（含绝密大红与首领盲盒）</div></div>${fishList(bossList, '加载首领名录中…')}`;
-  const histRows = (b.history || []).map(h => {
-    if (typeof h === 'string') return `<li>${esc(h)}</li>`;
-    return `<li>${esc(h.map ? '[' + h.map + '] ' : '')}<b>${esc(h.title || '战区首领')}</b> · 击杀者 ${esc(h.killer || '—')}</li>`;
-  }).join('');
-  const bossCard = fishCard('战区首领（五大全新实景战区首领）', bossHtml + (histRows ? `<h4 class="fish-record-label">近期击杀战报</h4><ul class="fish-history">${histRows}</ul>` : ''), true);
-
-  const topRows = (ex.topPlayers || []).map((p, i) => `<li class="fish-row"><span class="fish-rank ${i < 3 ? 'prize' : ''}">${i + 1}</span><span class="fish-main"><b>${esc(p.name)}</b><span class="fish-meta">出击 ${p.runs || 0} · 撤离 ${p.extracts || 0} · 大红 ${p.redCollected || 0} · 首领 ${p.bossKills || 0} · 外卖 ${p.deliveries || 0} · 星港 ${fishFmt(p.spaceportContrib || 0)}</span></span><span class="fish-value">${fishFmt(p.merit || 0)} 战功<span class="fish-meta">变现 ${fishFmt(p.sold || 0)} 币</span></span></li>`);
-  const rankCard = fishCard('搜打撤战功、配送与变现榜', fishList(topRows, '尚无出击记录'), true);
-  box.innerHTML = ov + `<div class="grid fish-grid">${spCard}${lhCard}${bossCard}${rankCard}</div>`;
-}
-
 function renderHomeTransport(project) {
   if (!project) return;
   const spent = project.materials + project.labor;
@@ -2206,6 +2137,39 @@ function renderHomeTransport(project) {
     + '<dl>' + fields(stats) + '</dl>'
     + '<p>材料 ' + fmt(project.materials) + ' 币 · 人工 ' + fmt(project.labor) + ' 币 · 已退回 ' + fmt(project.refunded) + ' 币</p>';
 }
+function renderHomeSpaceport(sp) {
+  const box = $('homeSpaceport'), st = $('homeSpStage');
+  if (!box) return;
+  if (!sp) {
+    if (st) st.textContent = '';
+    box.textContent = '等待同步轨道星港数据';
+    return;
+  }
+  const lv = Number(sp.level || 0), maxLv = Number(sp.maxLevel || 10);
+  const exp = Number(sp.exp || 0), nextExp = Math.max(1, Number(sp.nextExp || exp || 1));
+  const mat = Number(sp.matExp || 0), nextMat = Math.max(1, Number(sp.nextMatExp || mat || 1));
+  const dlv = Number(sp.deliveries || 0), nextDlv = Math.max(1, Number(sp.nextDeliveries || dlv || 1));
+  if (st) st.textContent = 'Lv.' + lv + '/' + maxLv + (sp.name ? ' · ' + sp.name : '');
+  const projs = (sp.projects || []).map(p => {
+    const pp = Math.min(100, Math.round(Number(p.exp || 0) * 100 / Math.max(1, Number(p.nextThreshold || 1))));
+    return `<div style="padding:9px 11px;border-radius:10px;background:var(--fill)">
+      <div style="display:flex;justify-content:space-between;font-size:13px"><b>${esc(p.name || p.id)}</b><span>Lv.${p.level}/${p.maxLevel}</span></div>
+      <div style="height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0"><i style="display:block;height:100%;width:${pp}%;background:var(--amber2)"></i></div>
+      <div style="font-size:12px;color:var(--ink2)">${esc(p.effect || '')}</div>
+    </div>`;
+  }).join('');
+  const leaders = (sp.leaders || []).slice(0, 5).map((l, i) => `#${i + 1} ${esc(l.name)} ${fmt(l.score)}`).join(' · ');
+  const lh = sp.lighthouse || {};
+  const lhTxt = lh.lit ? ('已点亮' + (lh.builder ? '（' + esc(lh.builder) + '）' : '')) : ('建造中 ' + fmt(lh.exp || 0) + '/' + fmt(lh.goal || 3000));
+  box.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:10px;font-size:13px">
+    <div style="padding:8px 10px;border-radius:10px;background:var(--fill)"><div style="font-size:12px;color:var(--ink2)">建设进度</div><b>${fmt(exp)} / ${fmt(nextExp)}</b></div>
+    <div style="padding:8px 10px;border-radius:10px;background:var(--fill)"><div style="font-size:12px;color:var(--ink2)">建材贡献</div><b>${fmt(mat)} / ${fmt(nextMat)}</b></div>
+    <div style="padding:8px 10px;border-radius:10px;background:var(--fill)"><div style="font-size:12px;color:var(--ink2)">星际外卖</div><b>${fmt(dlv)} / ${fmt(nextDlv)}</b></div>
+    <div style="padding:8px 10px;border-radius:10px;background:var(--fill)"><div style="font-size:12px;color:var(--ink2)">今日急需</div><b>${esc(sp.featuredLabel || '—')}</b></div>
+  </div>
+  ${projs ? `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-bottom:8px">${projs}</div>` : ''}
+  <p style="margin:0;font-size:12px;color:var(--ink2)">山河雾海灯塔：${lhTxt}${leaders ? ' · 建设榜：' + leaders : ''}</p>`;
+}
 function render() {
   const live = D.server && D.server.online && Date.now() - D.updated < 40 * 60000;
   const s = $('srv');
@@ -2213,9 +2177,9 @@ function render() {
   s.lastElementChild.textContent = live ? `服务器开着 · ${D.server.players} 人在线` : '服务器休息中';
   $('upd').textContent = '更新于 ' + ago(D.updated) + (live ? '' : (Date.now() - D.updated > 40 * 60000 ? '（服务器或面板没开，数据停在这里）' : ''));
   showFish(D.fish);
-  showExpedition(D.expedition);
   renderHome(live);
   renderHomeTransport(D.publicTransport);
+  renderHomeSpaceport(D.spaceport);
   renderOnline24();
   renderRank();
   renderPlayers();
@@ -2232,7 +2196,6 @@ async function load() {
     if (!D) {
       $('upd').textContent = '数据还没上传，等服务器面板第一次同步';
       showFish(null, '鱼市数据还未同步');
-      showExpedition(null, '星际远征数据还未同步');
     }
   }
 }
